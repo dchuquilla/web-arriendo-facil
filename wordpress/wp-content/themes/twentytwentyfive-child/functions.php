@@ -160,7 +160,7 @@ function twentytwentyfive_child_enqueue_assets() {
       'twentytwentyfive-child-legal-onboarding',
       get_stylesheet_directory_uri() . '/assets/css/legal-onboarding.css',
       array( 'twentytwentyfive-child-style' ),
-      AF_THEME_VERSION
+      file_exists( get_stylesheet_directory() . '/assets/css/legal-onboarding.css' ) ? (string) filemtime( get_stylesheet_directory() . '/assets/css/legal-onboarding.css' ) : AF_THEME_VERSION
     );
 
     wp_enqueue_script(
@@ -176,8 +176,8 @@ function twentytwentyfive_child_enqueue_assets() {
       'i18n'    => array(
         'sending'           => __( 'Enviando...', 'twentytwentyfive-child' ),
         'sendingStep1'      => __( 'Enviando datos...', 'twentytwentyfive-child' ),
-        'sendingStep2'      => __( 'Estamos generando tu contrato, esto puede tardar unos minutos.', 'twentytwentyfive-child' ),
-        'submit'            => __( 'Enviar perfil legal', 'twentytwentyfive-child' ),
+        'sendingStep2'      => __( 'Subiendo tus documentos, esto puede tardar un momento.', 'twentytwentyfive-child' ),
+        'submit'            => __( 'Enviar mi información', 'twentytwentyfive-child' ),
         'cancel'            => __( 'Cancelar envio', 'twentytwentyfive-child' ),
         'validatingLink'    => __( 'Validando enlace seguro...', 'twentytwentyfive-child' ),
         'timeout'           => __( 'La solicitud tardo demasiado, intentalo nuevamente.', 'twentytwentyfive-child' ),
@@ -188,8 +188,7 @@ function twentytwentyfive_child_enqueue_assets() {
         'error413'          => __( 'Los archivos son demasiado grandes. Reduce su tamano e intenta nuevamente.', 'twentytwentyfive-child' ),
         'error500'          => __( 'Tuvimos un problema en el servidor. Intentalo nuevamente.', 'twentytwentyfive-child' ),
         'errorGeneric'      => __( 'No se pudo completar la solicitud en este momento.', 'twentytwentyfive-child' ),
-        'success'           => __( 'Perfil legal enviado correctamente.', 'twentytwentyfive-child' ),
-        'contractGenerated' => __( 'Contrato generado correctamente.', 'twentytwentyfive-child' ),
+        'success'           => __( 'Información enviada correctamente.', 'twentytwentyfive-child' ),
       ),
     ) );
   }

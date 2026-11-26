@@ -23,7 +23,9 @@
     var contextEl = document.getElementById('af-guest-profile-context');
     var submitBtn = document.getElementById('af-guest-profile-submit');
     var actionsEl = form ? form.querySelector('.af-guest-profile-actions') : null;
+    var submitLabel = submitBtn ? (submitBtn.querySelector('[data-agp-submit-label]') || submitBtn) : null;
     var cancelBtn = null;
+    var g = (window.gsap && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) ? window.gsap : null;
 
     if (!form || !submitBtn) return;
 
@@ -42,7 +44,8 @@
     var selector = getUrlParam('selector');
     var token = getUrlParam('token');
     var draftKey = '';
-    var DRAFT_SENSITIVE_FIELDS = ['id_number', 'id_type', 'phone', 'email', 'birth_city', 'nationality'];
+    // Nombre y teléfono vienen SIEMPRE del servidor (nunca de un borrador ni del autocompletado del navegador).
+    var DRAFT_SENSITIVE_FIELDS = ['id_number', 'id_type', 'phone', 'email', 'birth_city', 'nationality', 'name'];
     var autosaveTimer = null;
     var submitStageTimer = null;
     var activeSubmit = null;
@@ -52,7 +55,7 @@
       cancelBtn = document.createElement('button');
       cancelBtn.type = 'button';
       cancelBtn.id = 'af-guest-profile-cancel';
-      cancelBtn.className = 'btn btn--ghost btn--lg';
+      cancelBtn.className = 'agp-btn agp-btn--ghost';
       cancelBtn.textContent = i18n.cancel || 'Cancelar envio';
       cancelBtn.setAttribute('hidden', 'hidden');
 
@@ -70,14 +73,18 @@
     function showStatus(message, isError) {
       if (!statusEl) return;
       statusEl.textContent = message;
-      statusEl.className = 'af-guest-profile-status ' + (isError ? 'is-error' : 'is-success');
+      statusEl.className = 'agp-status af-guest-profile-status ' + (isError ? 'is-error' : 'is-success');
       statusEl.removeAttribute('hidden');
+      if (isError) {
+        if (statusEl.scrollIntoView) statusEl.scrollIntoView({ block: 'center', behavior: g ? 'smooth' : 'auto' });
+        if (g) g.fromTo(statusEl, { x: 0 }, { keyframes: { x: [0, -8, 7, -5, 3, 0] }, duration: 0.45, ease: 'none', clearProps: 'transform' });
+      }
     }
 
     function clearStatus() {
       if (!statusEl) return;
       statusEl.textContent = '';
-      statusEl.className = 'af-guest-profile-status';
+      statusEl.className = 'agp-status af-guest-profile-status';
       statusEl.setAttribute('hidden', 'hidden');
     }
 
@@ -102,13 +109,15 @@
         }
       }
       setFormDisabled(loading);
-      submitBtn.textContent = loading
+      submitLabel.textContent = loading
         ? (submitText || i18n.sendingStep1 || i18n.sending || 'Enviando datos...')
-        : (i18n.submit || 'Enviar perfil legal');
+        : (i18n.submit || 'Enviar mi información');
       if (cancelBtn) {
         if (loading) cancelBtn.removeAttribute('hidden');
         else cancelBtn.setAttribute('hidden', 'hidden');
       }
+      // Al reactivar el formulario, el campo de extranjeros solo queda activo si aplica.
+      if (!loading && typeof syncForeign === 'function') syncForeign();
     }
 
     function fetchWithTimeout(url, options, timeoutMs) {
@@ -273,24 +282,32 @@
       autosaveTimer = window.setTimeout(writeDraft, 180);
     }
 
+    function fileChosen(name) {
+      var el = form.elements.namedItem(name);
+      return !!(el && !el.disabled && el.files && el.files.length > 0);
+    }
+
+    var MAX_FILE_BYTES = 10 * 1024 * 1024;
+
+    function fileProblem(name) {
+      var el = form.elements.namedItem(name);
+      if (!el || el.disabled || !el.files || !el.files.length) return '';
+      var file = el.files[0];
+      if (!/\.pdf$/i.test(file.name) || (file.type && file.type !== 'application/pdf')) return 'El archivo "' + file.name + '" debe ser un PDF.';
+      if (file.size > MAX_FILE_BYTES) return 'El archivo "' + file.name + '" supera los 10 MB.';
+      return '';
+    }
+
+    function isForeign() {
+      var nat = getFieldValue('nationality');
+      return nat !== '' && nat.toLowerCase() !== 'ecuatoriana';
+    }
+
     function validateBeforeSubmit() {
-      var rentalStartDate = getFieldValue('rental_start_date');
       var phone = getFieldValue('phone');
+      var idType = getFieldValue('id_type') || 'cedula';
       var idNumber = getFieldValue('id_number');
       var name = String(getFieldValue('name') || '').trim();
-      var personasEl = (form && form.elements && typeof form.elements.namedItem === 'function')
-        ? form.elements.namedItem('personas_viviran')
-        : null;
-      var personasRaw = (personasEl && typeof personasEl.value !== 'undefined' && personasEl.value !== null)
-        ? String(personasEl.value).trim()
-        : '';
-      var personas = personasRaw !== '' ? parseInt(personasRaw, 10) : NaN;
-
-      if (!rentalStartDate) return 'La fecha de inicio de arriendo es obligatoria.';
-      if (!phone) return 'El teléfono es obligatorio.';
-      if (!/^\d{10}$/.test(phone)) return 'El teléfono debe tener exactamente 10 dígitos.';
-      if (!idNumber) return 'La cédula es obligatoria.';
-      if (!/^\d{10}$/.test(idNumber)) return 'La cédula debe tener exactamente 10 dígitos.';
 
       if (!name) return 'El nombre completo es obligatorio.';
       if (name.length < 5 || name.length > 80) return 'El nombre debe tener entre 5 y 80 caracteres.';
@@ -305,17 +322,194 @@
         }
       }
 
-      if (personasRaw !== '' && (isNaN(personas) || personas < 1 || personas > 20)) return 'Personas que vivirán debe ser un número entre 1 y 20.';
+      if (!phone) return 'El teléfono es obligatorio.';
+      if (!/^\d{7,10}$/.test(phone)) return 'El teléfono debe tener entre 7 y 10 dígitos, solo números.';
+
+      if (!idNumber) return 'El número de identificación es obligatorio.';
+      if (idType === 'cedula' && !/^\d{10}$/.test(idNumber)) return 'La cédula debe tener 10 dígitos.';
+      if (idType === 'ruc' && !/^\d{13}$/.test(idNumber)) return 'El RUC debe tener 13 dígitos.';
+      if (idType === 'pasaporte' && !/^[A-Za-z0-9]{6,12}$/.test(idNumber.replace(/[\s-]/g, ''))) {
+        return 'El pasaporte debe tener entre 6 y 12 caracteres alfanuméricos.';
+      }
+
+      if (!getFieldValue('nationality')) return 'Selecciona tu nacionalidad.';
+      if (!getFieldValue('income_range')) return 'Selecciona tu rango de ingresos.';
+
+      var fileNames = ['guest_cedula_papeleta_pdf', 'guest_certificado_laboral_pdf', 'guest_certificado_bancario_pdf', 'guest_antecedentes_penales_pdf'];
+      for (var f = 0; f < fileNames.length; f++) {
+        var problem = fileProblem(fileNames[f]);
+        if (problem) return problem;
+      }
+      if (!fileChosen('guest_cedula_papeleta_pdf')) return 'Adjunta la copia de tu documento de identidad en PDF.';
+      if (!fileChosen('guest_certificado_laboral_pdf') && !fileChosen('guest_certificado_bancario_pdf')) {
+        return 'Adjunta un comprobante de ingresos en PDF: certificado laboral o certificado bancario.';
+      }
+      if (isForeign() && !fileChosen('guest_antecedentes_penales_pdf')) {
+        return 'Para extranjeros, adjunta el certificado de antecedentes penales en PDF.';
+      }
+
+      var read = form.elements.namedItem('consent_read');
+      var agree = form.elements.namedItem('consent_agree');
+      if ((read && !read.checked) || (agree && !agree.checked)) {
+        return 'Marca las dos casillas de consentimiento para continuar.';
+      }
+
       return '';
+    }
+
+    var ID_HINTS = {
+      cedula: 'Solo números: 10 dígitos para cédula.',
+      ruc: 'Solo números: 13 dígitos para RUC.',
+      pasaporte: 'Entre 6 y 12 letras o números.'
+    };
+
+    function syncIdType() {
+      var type = getFieldValue('id_type') || 'cedula';
+      var input = form.elements.namedItem('id_number');
+      var hint = document.getElementById('af-gp-id-hint');
+      if (input) {
+        input.maxLength = type === 'ruc' ? 13 : (type === 'pasaporte' ? 12 : 10);
+        input.inputMode = type === 'pasaporte' ? 'text' : 'numeric';
+      }
+      if (hint) hint.textContent = ID_HINTS[type] || ID_HINTS.cedula;
+    }
+
+    function syncForeign() {
+      var box = document.getElementById('af-gp-foreign');
+      var input = form.elements.namedItem('guest_antecedentes_penales_pdf');
+      var foreign = isForeign();
+      if (box) box.hidden = !foreign;
+      if (input) {
+        input.disabled = !foreign;
+        input.required = foreign;
+        if (!foreign) input.value = '';
+      }
+    }
+
+    var idTypeEl = form.elements.namedItem('id_type');
+    var nationalityEl = form.elements.namedItem('nationality');
+    if (idTypeEl) idTypeEl.addEventListener('change', syncIdType);
+    if (nationalityEl) nationalityEl.addEventListener('change', syncForeign);
+    syncIdType();
+    syncForeign();
+
+    /* ── Avance ─────────────────────────────────────────────────────── */
+
+    var progressEl = document.querySelector('[data-agp-progress]');
+    var progressBar = progressEl ? progressEl.querySelector('[data-agp-progress-bar]') : null;
+    var progressFill = progressBar ? progressBar.querySelector('i') : null;
+    var progressPct = progressEl ? progressEl.querySelector('[data-agp-progress-pct]') : null;
+    var progressText = progressEl ? progressEl.querySelector('[data-agp-progress-text]') : null;
+
+    function updateProgress() {
+      if (!progressEl) return;
+      var checks = [
+        getFieldValue('name').length >= 5,
+        /^\d{7,10}$/.test(getFieldValue('phone')),
+        getFieldValue('id_number') !== '',
+        getFieldValue('nationality') !== '',
+        getFieldValue('income_range') !== '',
+        fileChosen('guest_cedula_papeleta_pdf'),
+        fileChosen('guest_certificado_laboral_pdf') || fileChosen('guest_certificado_bancario_pdf')
+      ];
+      if (isForeign()) checks.push(fileChosen('guest_antecedentes_penales_pdf'));
+      var read = form.elements.namedItem('consent_read');
+      var agree = form.elements.namedItem('consent_agree');
+      checks.push(!!(read && read.checked), !!(agree && agree.checked));
+
+      var done = checks.filter(Boolean).length;
+      var pct = Math.round((done / checks.length) * 100);
+      if (progressPct) progressPct.textContent = pct + '%';
+      if (progressText) progressText.textContent = pct === 100 ? 'Todo listo para enviar' : (done + ' de ' + checks.length + ' pasos');
+      if (progressBar) progressBar.setAttribute('aria-valuenow', String(pct));
+      if (progressFill) {
+        if (g) g.to(progressFill, { scaleX: pct / 100, duration: 0.45, ease: 'power3.out', overwrite: true });
+        else progressFill.style.transform = 'scaleX(' + (pct / 100) + ')';
+      }
+    }
+
+    /* ── Cargadores de archivo ──────────────────────────────────────── */
+
+    Array.prototype.forEach.call(form.querySelectorAll('[data-agp-drop]'), function (drop) {
+      var input = drop.querySelector('input[type="file"]');
+      var hint = drop.querySelector('[data-agp-drop-hint]');
+      var clear = drop.querySelector('[data-agp-drop-clear]');
+      var zone = drop.querySelector('.agp-drop__zone');
+
+      function render() {
+        var problem = input.files && input.files.length ? fileProblem(input.name) : '';
+        drop.classList.toggle('is-invalid', !!problem);
+        if (problem) {
+          input.value = '';
+          hint.textContent = problem;
+          clear.hidden = true;
+          drop.classList.remove('is-filled');
+          if (g) g.fromTo(drop, { x: 0 }, { keyframes: { x: [0, -7, 6, -4, 2, 0] }, duration: 0.4, ease: 'none', clearProps: 'transform' });
+        } else if (input.files && input.files.length) {
+          var f = input.files[0];
+          hint.textContent = f.name + ' · ' + (f.size / 1048576 < 0.1 ? '<0,1' : (f.size / 1048576).toFixed(1).replace('.', ',')) + ' MB';
+          clear.hidden = false;
+          drop.classList.add('is-filled');
+          if (g) g.fromTo(drop.querySelector('.agp-drop__icon'), { scale: 0.7 }, { scale: 1, duration: 0.5, ease: 'back.out(2.4)', clearProps: 'transform' });
+        } else {
+          hint.textContent = hint.getAttribute('data-default') || '';
+          clear.hidden = true;
+          drop.classList.remove('is-filled');
+        }
+        updateProgress();
+      }
+
+      input.addEventListener('change', render);
+      clear.addEventListener('click', function () { input.value = ''; render(); input.focus(); });
+
+      ['dragenter', 'dragover'].forEach(function (type) {
+        zone.addEventListener(type, function (e) { e.preventDefault(); drop.classList.add('is-over'); });
+      });
+      ['dragleave', 'drop'].forEach(function (type) {
+        zone.addEventListener(type, function () { drop.classList.remove('is-over'); });
+      });
+      zone.addEventListener('drop', function (e) {
+        e.preventDefault();
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length && !input.disabled) {
+          input.files = e.dataTransfer.files;
+          render();
+        }
+      });
+    });
+
+    form.addEventListener('input', updateProgress);
+    form.addEventListener('change', updateProgress);
+
+    /* ── Entrada animada (GSAP del sitio; sin él todo se ve igual) ───── */
+
+    function intro() {
+      if (!g) return;
+      var clear = 'transform,opacity,visibility';
+      g.timeline({ defaults: { ease: 'power3.out' } })
+        .from('[data-agp-hero] > *', { opacity: 0, y: 18, duration: 0.55, stagger: 0.08, clearProps: clear })
+        .from('[data-agp-progress]', { opacity: 0, y: 14, duration: 0.45, clearProps: clear }, '-=0.3')
+        .from('[data-agp-section]', { opacity: 0, y: 26, duration: 0.55, stagger: 0.12, clearProps: clear }, '-=0.25');
+    }
+
+    function showSuccess(message) {
+      var box = document.getElementById('agp-success');
+      if (!box) return;
+      var text = box.querySelector('[data-agp-success-text]');
+      if (text && message) text.textContent = message;
+      if (progressEl) progressEl.hidden = true;
+      box.hidden = false;
+      if (box.scrollIntoView) box.scrollIntoView({ block: 'start', behavior: g ? 'smooth' : 'auto' });
+      if (!g) return;
+      g.from(box, { opacity: 0, y: 24, duration: 0.5, ease: 'power3.out', clearProps: 'transform,opacity' });
+      g.from(box.querySelector('.agp-success__badge'), { scale: 0, rotate: -25, duration: 0.7, delay: 0.15, ease: 'back.out(2.2)', clearProps: 'transform' });
+      g.from(box.querySelectorAll('h2, p, a'), { opacity: 0, y: 12, duration: 0.4, stagger: 0.08, delay: 0.3, clearProps: 'transform,opacity' });
     }
 
     function setContext(data) {
       if (!contextEl) return;
       var parts = [];
-      if (data.name) parts.push('Nombre: ' + data.name);
-      if (data.email) parts.push('Correo: ' + data.email);
-      if (data.phone) parts.push('Teléfono: ' + data.phone);
-      if (data.expires_at) parts.push('Expira: ' + data.expires_at);
+      if (data.property) parts.push('Inmueble: ' + data.property);
+      if (data.expires_at) parts.push('Enlace válido hasta: ' + data.expires_at);
       contextEl.textContent = parts.join(' | ');
     }
 
@@ -329,7 +523,7 @@
 
       setFieldValue('selector', selector);
       setFieldValue('token', token);
-      draftKey = 'af_guest_profile_draft_' + selector;
+      draftKey = 'af_guest_profile_draft_v2_' + selector; // v2: ignora borradores viejos que guardaron un nombre autocompletado
       setLoading(true, i18n.validatingLink || 'Validando enlace seguro...', i18n.sending || 'Enviando...');
 
       postFormData({
@@ -347,10 +541,14 @@
           return;
         }
 
-        setFieldValue('name', data.name || '');
-        setFieldValue('phone', data.phone || '');
+        // Se escribe siempre, aunque el navegador haya restaurado o autocompletado otro valor al recargar.
+        if (form.elements.namedItem('name')) form.elements.namedItem('name').value = data.name || '';
+        if (form.elements.namedItem('phone')) form.elements.namedItem('phone').value = String(data.phone || '').replace(/\D+/g, '');
+        var emailEl = document.getElementById('af-gp-email');
+        if (emailEl && data.email) emailEl.value = data.email;
         setContext(data);
         readDraft();
+        updateProgress();
         clearStatus();
       }).catch(function () {
         setLoading(false);
@@ -393,7 +591,7 @@
       }
       submitStageTimer = window.setTimeout(function () {
         if (activeSubmit) {
-          setLoading(true, i18n.sendingStep2 || 'Estamos generando tu contrato, esto puede tardar unos minutos.', i18n.sendingStep2 || 'Generando contrato...');
+          setLoading(true, i18n.sendingStep2 || 'Subiendo tus documentos, esto puede tardar un momento.', i18n.sendingStep2 || 'Subiendo documentos...');
         }
       }, 1400);
 
@@ -413,19 +611,16 @@
         var data = payload.data || {};
 
         if (!payload.success) {
-          showStatus(buildHttpErrorMessage(result.status, data.message || 'No se pudo enviar el perfil legal.'), true);
+          showStatus(buildHttpErrorMessage(result.status, data.message || 'No se pudo enviar tu información.'), true);
           return;
         }
 
         try { if (draftKey) { sessionStorage.removeItem(draftKey); localStorage.removeItem(draftKey); } } catch (e) { /* noop */ }
 
         var documents = Array.isArray(data.uploaded_documents) ? data.uploaded_documents.length : 0;
-        var message = data.message || (i18n.success || 'Perfil legal enviado correctamente.');
-        if (data.contract && data.contract.generated) {
-          message += ' ' + (i18n.contractGenerated || 'Contrato generado correctamente.');
-        }
+        var message = data.message || (i18n.success || 'Información enviada correctamente.');
         if (documents > 0) message += ' Documentos subidos: ' + documents + '.';
-        showStatus(message, false);
+        clearStatus();
         setLoading(false);
 
         // Task 7: Cerrar formulario y evitar reenvío/inspección tras éxito.
@@ -447,6 +642,7 @@
         if (contextEl && contextEl.parentNode) {
           contextEl.parentNode.removeChild(contextEl);
         }
+        showSuccess(message);
 
         // Limpiar tokens de la URL para prevenir reuso.
         try {
@@ -471,7 +667,7 @@
           showStatus(i18n.manualCancel || 'Cancelaste el envio. Puedes revisar tus datos y volver a intentarlo.', true);
           return;
         }
-        showStatus(i18n.networkError || 'Error de red al enviar el perfil legal.', true);
+        showStatus(i18n.networkError || 'Error de red al enviar tu información.', true);
       }).finally(function () {
         if (submitStageTimer) {
           window.clearTimeout(submitStageTimer);
@@ -483,6 +679,8 @@
     });
 
     ensureCancelButton();
+    updateProgress();
+    intro();
     bootstrapTokenValidation();
   });
 })();

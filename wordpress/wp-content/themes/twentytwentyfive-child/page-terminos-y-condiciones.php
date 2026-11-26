@@ -67,7 +67,7 @@ HTML,
     'title' => 'Planes, precios y pagos',
     'nav'   => 'Planes y pagos',
     'html'  => <<<'HTML'
-<p>ArriendoFácil se ofrece en distintos planes (por ejemplo <strong>Free</strong>, <strong>Básico</strong> y <strong>Profesional</strong>). Las funciones, los límites (como el número de propiedades), el tipo de soporte y los precios de cada plan son los publicados en la sección <a href="/#planes">Planes</a> al momento de contratar. El plan Free es gratuito y tiene funciones y número de propiedades limitados.</p>
+<p>ArriendoFácil se ofrece en distintos planes (por ejemplo <strong>Free</strong>, <strong>Básico</strong> y <strong>Empresarial</strong>). Las funciones, los límites (como el número de propiedades), el tipo de soporte y los precios de cada plan son los publicados en la sección <a href="/#planes">Planes</a> al momento de contratar. El plan Free es gratuito y tiene funciones y número de propiedades limitados.</p>
 <ul>
 <li><strong>Precios e impuestos:</strong> los precios se expresan en dólares de los Estados Unidos de América; se informará si incluyen o no IVA u otros impuestos.</li>
 <li><strong>Cambios de plan:</strong> puede subir o bajar de plan. Si baja a un plan con menos límites, deberá ajustar su cartera para respetarlos; no eliminaremos sus datos por ese motivo.</li>
@@ -210,7 +210,7 @@ HTML,
     'nav'   => 'Disponibilidad',
     'html'  => <<<'HTML'
 <p>Trabajamos para que el Servicio esté disponible de forma continua, pero puede haber interrupciones por mantenimiento, fallas de terceros (hosting, conectividad, SRI, plataformas externas) o causas de fuerza mayor. Procuramos avisar con anticipación los mantenimientos programados.</p>
-<p>Los canales y la prioridad de soporte dependen del plan (por ejemplo, el plan Profesional incluye soporte con chatbot, según lo publicado en <a href="/#planes">Planes</a>). Mantenemos copias de seguridad de la plataforma, pero le recomendamos conservar sus propios respaldos de los documentos críticos.</p>
+<p>Los canales y la prioridad de soporte dependen del plan (por ejemplo, el plan Empresarial incluye soporte prioritario, según lo publicado en <a href="/#planes">Planes</a>). Mantenemos copias de seguridad de la plataforma, pero le recomendamos conservar sus propios respaldos de los documentos críticos.</p>
 HTML,
   ),
 

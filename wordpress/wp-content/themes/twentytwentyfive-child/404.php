@@ -13,7 +13,7 @@ $td    = 'twentytwentyfive-child';
 $links = array(
   array( 'home',   __( 'Inicio', $td ),               __( 'Vuelve a la portada', $td ),            home_url( '/' ) ),
   array( 'wallet', __( 'Pagos y cobros', $td ),       __( 'Seguimiento de tus pagos', $td ),       home_url( '/pagos-y-cobros/' ) ),
-  array( 'crown',  __( 'Planes', $td ),               __( 'Free, Básico y Profesional', $td ),     home_url( '/#planes' ) ),
+  array( 'crown',  __( 'Planes', $td ),               __( 'Free, Básico y Empresarial', $td ),     home_url( '/#planes' ) ),
   array( 'mail',   __( 'Contacto', $td ),             __( 'Escríbenos, te ayudamos', $td ),        home_url( '/contacto/' ) ),
 );
 ?>

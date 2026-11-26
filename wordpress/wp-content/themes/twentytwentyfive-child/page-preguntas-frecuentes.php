@@ -12,7 +12,7 @@ $afx_faq_sections = array(
     'items' => array(
       array( __( '¿Qué es Arriendo Fácil?', 'twentytwentyfive-child' ), __( 'Arriendo Fácil es un software de gestión de propiedades (PMS) diseñado para gestores inmobiliarios en Ecuador. Automatiza facturación SRI, control de pagos, mantenimiento y liquidaciones en un solo panel.', 'twentytwentyfive-child' ) ),
       array( __( '¿Cómo empiezo?', 'twentytwentyfive-child' ), __( 'Crea una cuenta en nuestro formulario de registro, verifica tu correo y comienza a cargar tus propiedades. Te guiaremos paso a paso.', 'twentytwentyfive-child' ) ),
-      array( __( '¿Hay costo para usar la plataforma?', 'twentytwentyfive-child' ), __( 'Hay un plan Free, gratuito, con funciones y número de propiedades limitados y sin facturación electrónica. El plan Premium desbloquea todas las funciones sin límites y se paga con tarjeta en la plataforma, en ciclo mensual o anual.', 'twentytwentyfive-child' ) ),
+      array( __( '¿Hay costo para usar la plataforma?', 'twentytwentyfive-child' ), __( 'Hay un plan Free, gratuito, con funciones y número de propiedades limitados y sin facturación electrónica. El plan Básico, de USD 20 al mes, incluye mantenimiento y catálogo. El plan Empresarial, de USD 1,20 por propiedad al mes desde 100 propiedades, incluye además facturación electrónica.', 'twentytwentyfive-child' ) ),
       array( __( '¿Está segura mi información?', 'twentytwentyfive-child' ), __( 'Sí. Encriptación HTTPS, GDPR y CCPA compliant. Tus datos están 100% seguros y confidenciales.', 'twentytwentyfive-child' ) ),
     ),
   ),
@@ -21,8 +21,8 @@ $afx_faq_sections = array(
     'icon'  => 'user-plus',
     'items' => array(
       array( __( '¿Olvidé mi contraseña?', 'twentytwentyfive-child' ), __( 'Haz clic en "¿Olvidaste tu contraseña?" en el formulario de login. Te enviaremos un enlace para que puedas restablecerla en minutos.', 'twentytwentyfive-child' ) ),
-      array( __( '¿Cuántas propiedades puedo registrar?', 'twentytwentyfive-child' ), __( 'El plan Free tiene un número limitado de propiedades. Con el plan Premium puedes registrar propiedades sin límite.', 'twentytwentyfive-child' ) ),
-      array( __( '¿Cambiar plan?', 'twentytwentyfive-child' ), __( 'Sí. Puedes pasar a Premium en cualquier momento y cancelar la renovación cuando quieras. Conservas el acceso Premium hasta el fin del ciclo pagado y luego tu cuenta vuelve al plan Free sin perder tus datos.', 'twentytwentyfive-child' ) ),
+      array( __( '¿Cuántas propiedades puedo registrar?', 'twentytwentyfive-child' ), __( 'El plan Free administra 1 propiedad, el Básico hasta 5 y el Empresarial desde 100, sin límite superior.', 'twentytwentyfive-child' ) ),
+      array( __( '¿Cambiar plan?', 'twentytwentyfive-child' ), __( 'Sí. Puedes solicitar un cambio de plan desde tu panel en cualquier momento y cancelarlo cuando quieras. Si cancelas, vuelves al plan Free de inmediato y conservas tus datos.', 'twentytwentyfive-child' ) ),
     ),
   ),
   'facturacion' => array(
