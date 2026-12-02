@@ -45,7 +45,7 @@ $afx_faq  = array(
   ),
   array(
     __( '¿Ofrecen soporte técnico?', 'twentytwentyfive-child' ),
-    __( 'Sí. El plan Básico incluye soporte por email y el plan Empresarial, soporte prioritario. También puedes escribirnos desde la página de contacto.', 'twentytwentyfive-child' ),
+    __( 'Sí. El plan Profesional incluye soporte por email y el plan Empresarial, soporte prioritario. También puedes escribirnos desde la página de contacto.', 'twentytwentyfive-child' ),
   ),
 );
 
@@ -253,10 +253,11 @@ $afx_steps = array(
             <a class="afx-btn afx-btn--soft afx-btn--block" href="<?php echo esc_url( af_signup_url() ); ?>"><?php esc_html_e( 'Comenzar ahora', 'twentytwentyfive-child' ); ?></a>
           </article>
 
-          <article class="afx-plan afx-plan--flip" data-afx-flip>
+          <article class="afx-plan afx-plan--flip afx-plan--professional" data-afx-flip>
             <div class="afx-plan__inner">
               <div class="afx-plan__face afx-plan__face--front">
-                <h3><?php esc_html_e( 'Plan Básico', 'twentytwentyfive-child' ); ?></h3>
+                <span class="afx-plan__badge"><?php esc_html_e( 'Más popular', 'twentytwentyfive-child' ); ?></span>
+                <h3><?php esc_html_e( 'Plan Profesional', 'twentytwentyfive-child' ); ?></h3>
                 <p class="afx-plan__desc"><?php esc_html_e( 'Para administrar con orden', 'twentytwentyfive-child' ); ?></p>
                 <p class="afx-plan__price"><b>$20</b> <span><?php esc_html_e( '/mes', 'twentytwentyfive-child' ); ?></span></p>
                 <ul>
@@ -265,10 +266,10 @@ $afx_steps = array(
                   <li><?php echo afx_icon( 'check', 16 ); // phpcs:ignore WordPress.Security.EscapeOutput ?><?php esc_html_e( 'Todos los servicios disponibles', 'twentytwentyfive-child' ); ?></li>
                 </ul>
                 <button type="button" class="afx-plan__flip" data-afx-flip-btn aria-expanded="false"><?php echo afx_icon( 'refresh', 15 ); // phpcs:ignore WordPress.Security.EscapeOutput ?><?php esc_html_e( 'Ver qué incluye', 'twentytwentyfive-child' ); ?></button>
-                <a class="afx-btn afx-btn--soft afx-btn--block" href="<?php echo esc_url( af_signup_url() ); ?>"><?php esc_html_e( 'Comenzar ahora', 'twentytwentyfive-child' ); ?></a>
+                <a class="afx-btn afx-btn--soft afx-btn--block" href="<?php echo esc_url( add_query_arg( 'plan', 'profesional', af_signup_url() ) ); ?>"><?php esc_html_e( 'Registrarme y pagar', 'twentytwentyfive-child' ); ?></a>
               </div>
               <div class="afx-plan__face afx-plan__face--back" aria-hidden="true">
-                <h3><?php esc_html_e( 'Qué incluye el Plan Básico', 'twentytwentyfive-child' ); ?></h3>
+                <h3><?php esc_html_e( 'Qué incluye el Plan Profesional', 'twentytwentyfive-child' ); ?></h3>
                 <ul>
                   <li><?php echo afx_icon( 'check', 16 ); // phpcs:ignore WordPress.Security.EscapeOutput ?><span><?php esc_html_e( 'Mantenimiento: gestión completa de reparaciones', 'twentytwentyfive-child' ); ?></span></li>
                   <li><?php echo afx_icon( 'check', 16 ); // phpcs:ignore WordPress.Security.EscapeOutput ?><span><?php esc_html_e( 'Catálogo: organiza tus propiedades', 'twentytwentyfive-child' ); ?></span></li>
@@ -277,23 +278,35 @@ $afx_steps = array(
                   <li class="is-no"><?php echo afx_icon( 'x', 16 ); // phpcs:ignore WordPress.Security.EscapeOutput ?><span><?php esc_html_e( 'No incluye facturación electrónica', 'twentytwentyfive-child' ); ?></span></li>
                 </ul>
                 <button type="button" class="afx-plan__flip" data-afx-flip-btn aria-expanded="true" tabindex="-1"><?php echo afx_icon( 'refresh', 15 ); // phpcs:ignore WordPress.Security.EscapeOutput ?><?php esc_html_e( 'Volver', 'twentytwentyfive-child' ); ?></button>
-                <a class="afx-btn afx-btn--soft afx-btn--block" href="<?php echo esc_url( af_signup_url() ); ?>" tabindex="-1"><?php esc_html_e( 'Comenzar ahora', 'twentytwentyfive-child' ); ?></a>
+                <a class="afx-btn afx-btn--soft afx-btn--block" href="<?php echo esc_url( add_query_arg( 'plan', 'profesional', af_signup_url() ) ); ?>" tabindex="-1"><?php esc_html_e( 'Registrarme y pagar', 'twentytwentyfive-child' ); ?></a>
               </div>
             </div>
           </article>
 
           <article class="afx-plan afx-plan--pro">
-            <span class="afx-plan__crown"><?php echo afx_icon( 'crown', 26 ); // phpcs:ignore WordPress.Security.EscapeOutput ?><span class="afx-sr"><?php esc_html_e( 'Recomendado', 'twentytwentyfive-child' ); ?></span></span>
+            <span class="afx-plan__crown"><?php echo afx_icon( 'crown', 26 ); // phpcs:ignore WordPress.Security.EscapeOutput ?><span class="afx-sr"><?php esc_html_e( 'Empresarial', 'twentytwentyfive-child' ); ?></span></span>
             <h3><?php esc_html_e( 'Plan Empresarial', 'twentytwentyfive-child' ); ?></h3>
             <p class="afx-plan__desc"><?php esc_html_e( 'Para crecer sin límites', 'twentytwentyfive-child' ); ?></p>
-            <p class="afx-plan__price"><b>$1.20</b> <span><?php esc_html_e( '/propiedad/mes', 'twentytwentyfive-child' ); ?></span></p>
+            <p class="afx-plan__price afx-plan__price--contact"><span><?php esc_html_e( 'Precio a medida', 'twentytwentyfive-child' ); ?></span></p>
             <ul>
-              <li><?php echo afx_icon( 'check', 16 ); // phpcs:ignore WordPress.Security.EscapeOutput ?><?php esc_html_e( 'Desde 100 propiedades', 'twentytwentyfive-child' ); ?></li>
+              <li><?php echo afx_icon( 'check', 16 ); // phpcs:ignore WordPress.Security.EscapeOutput ?><?php esc_html_e( 'Propiedades ilimitadas', 'twentytwentyfive-child' ); ?></li>
               <li><?php echo afx_icon( 'check', 16 ); // phpcs:ignore WordPress.Security.EscapeOutput ?><?php esc_html_e( 'Mantenimiento, catálogo y facturación', 'twentytwentyfive-child' ); ?></li>
               <li><?php echo afx_icon( 'check', 16 ); // phpcs:ignore WordPress.Security.EscapeOutput ?><?php esc_html_e( 'Inquilinos y contratos ilimitados', 'twentytwentyfive-child' ); ?></li>
-              <li><?php echo afx_icon( 'check', 16 ); // phpcs:ignore WordPress.Security.EscapeOutput ?><?php esc_html_e( 'Todos los servicios disponibles', 'twentytwentyfive-child' ); ?></li>
+              <li><?php echo afx_icon( 'check', 16 ); // phpcs:ignore WordPress.Security.EscapeOutput ?><?php esc_html_e( 'Soporte prioritario incluido', 'twentytwentyfive-child' ); ?></li>
             </ul>
-            <a class="afx-btn afx-btn--dark afx-btn--block" href="<?php echo esc_url( af_signup_url() ); ?>"><?php esc_html_e( 'Comenzar ahora', 'twentytwentyfive-child' ); ?></a>
+            <?php
+            $afx_wa_num = defined( 'AF_PLAN_WHATSAPP' ) ? AF_PLAN_WHATSAPP : get_option( 'af_plan_whatsapp', '' );
+            $afx_wa_num = preg_replace( '/\D+/', '', (string) $afx_wa_num );
+            if ( strlen( $afx_wa_num ) >= 8 ) {
+              $afx_enterprise_wa_href = 'https://wa.me/' . $afx_wa_num . '?text=' . rawurlencode( __( 'Hola, me interesa el Plan Empresarial de ArriendoFácil. Me gustaría obtener más información y agendar una demo.', 'twentytwentyfive-child' ) );
+            } else {
+              $afx_enterprise_wa_href = home_url( '/contacto/' );
+            }
+            ?>
+            <a class="afx-btn afx-btn--wa afx-btn--block" href="<?php echo esc_url( $afx_enterprise_wa_href ); ?>" target="_blank" rel="noopener noreferrer">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="flex-shrink:0"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.979-1.303A9.956 9.956 0 0012 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18a7.952 7.952 0 01-4.054-1.113l-.29-.173-3.005.787.806-2.93-.19-.302A7.952 7.952 0 014 12c0-4.418 3.582-8 8-8s8 3.582 8 8-3.582 8-8 8z"/></svg>
+              <?php esc_html_e( 'Hablar con nosotros', 'twentytwentyfive-child' ); ?>
+            </a>
           </article>
         </div>
       </div>

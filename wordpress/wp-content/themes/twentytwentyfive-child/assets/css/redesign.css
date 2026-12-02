@@ -1180,3 +1180,86 @@ html.afx-fp .afx-home > .afx-dots {
   .afx-404__links { grid-template-columns: minmax(0, 1fr); }
   .afx-404__cta .afx-btn { flex: 1 1 100%; justify-content: center; }
 }
+
+/* ── Plan Profesional badge ──────────────────────────────────────── */
+.afx-plan.afx-plan--professional { position: relative; }
+.afx-plan__badge {
+  display: inline-block; padding: 0.2em 0.75em; margin-bottom: 0.6rem;
+  background: var(--afx-verde-accion); color: #fff; font-size: 0.72rem;
+  font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  border-radius: 999px;
+}
+.afx-plan__price--contact { font-size: 1rem; font-style: italic; color: var(--afx-texto-2); }
+.afx-plan__price--contact b { display: none; }
+
+/* ── Payment panel (post-registro) ──────────────────────────────── */
+.af-admin-signup__payment {
+  margin-top: 1.4rem; padding: 1.6rem; border-radius: 20px;
+  background: var(--afx-fondo-card, #f7f9fb); border: 1.5px solid var(--afx-borde, #e3e8ee);
+  display: grid; gap: 1.2rem;
+}
+.af-admin-signup__payment-header {
+  display: flex; align-items: center; gap: 0.9rem;
+}
+.af-admin-signup__payment-header svg { flex-shrink: 0; color: var(--afx-verde-accion); }
+.af-admin-signup__payment-header h3 { margin: 0; font-size: 1.15rem; font-weight: 800; }
+.af-admin-signup__payment-price { margin: 0; font-size: 0.9rem; color: var(--afx-texto-2); }
+.af-admin-signup__payment-qr {
+  display: flex; flex-direction: column; align-items: center; gap: 0.7rem;
+  padding: 1.2rem; background: #fff; border-radius: 14px;
+  border: 1px solid var(--afx-borde, #e3e8ee);
+}
+.af-admin-signup__payment-qr img { width: min(380px, 100%); height: auto; object-fit: contain; }
+.af-admin-signup__payment-qr p { margin: 0; font-size: 0.84rem; color: var(--afx-texto-2); text-align: center; }
+.af-admin-signup__payment-steps {
+  margin: 0; padding: 0 0 0 1.2rem; display: grid; gap: 0.4rem;
+  font-size: 0.9rem; color: var(--afx-texto-2);
+}
+.af-admin-signup__payment-steps li { padding: 0.1rem 0; }
+/* Especificidad alta para sobreescribir el gradient del submit base */
+.afx-reg .af-admin-signup__payment-wa {
+  display: flex; align-items: center; justify-content: center; gap: 0.6rem;
+  background: #25D366; color: #fff;
+  box-shadow: 0 10px 26px rgba(37, 211, 102, 0.28);
+}
+.afx-reg .af-admin-signup__payment-wa:hover {
+  background: #1ebe5d; color: #fff;
+  transform: translateY(-2px); box-shadow: 0 14px 30px rgba(37, 211, 102, 0.42);
+}
+.af-admin-signup__payment-note { margin: 0; font-size: 0.82rem; color: var(--afx-texto-2); text-align: center; }
+
+/* QR clickable zoom */
+.af-admin-signup__payment-qr img,
+.af-plan-payment-qr__qr img { cursor: zoom-in; transition: transform 0.2s ease, box-shadow 0.2s ease; border-radius: 8px; }
+.af-admin-signup__payment-qr img:hover,
+.af-plan-payment-qr__qr img:hover { transform: scale(1.03); box-shadow: 0 8px 24px rgba(0,0,0,0.14); }
+
+/* QR Lightbox */
+.af-qr-lightbox {
+  position: fixed; inset: 0; z-index: 99999;
+  background: rgba(0,0,0,0.88); display: flex;
+  align-items: center; justify-content: center;
+  cursor: zoom-out; padding: 1.5rem;
+  animation: af-lightbox-in 0.18s ease;
+}
+@keyframes af-lightbox-in { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+.af-qr-lightbox img {
+  max-width: min(90vw, 500px); max-height: 90vh;
+  object-fit: contain; border-radius: 16px;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.5);
+}
+.af-qr-lightbox__hint {
+  position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%);
+  color: rgba(255,255,255,0.65); font-size: 0.82rem; white-space: nowrap;
+  pointer-events: none;
+}
+
+/* ── Empresarial WA button (verde WhatsApp) ─────────────────────── */
+.afx-btn--wa {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  background: #25D366; color: #fff;
+  border-radius: 999px; font-weight: 700; text-decoration: none;
+  transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 0 8px 22px rgba(37, 211, 102, 0.28);
+}
+.afx-btn--wa:hover { background: #1ebe5d; color: #fff; transform: translateY(-2px); box-shadow: 0 12px 28px rgba(37, 211, 102, 0.4); }
