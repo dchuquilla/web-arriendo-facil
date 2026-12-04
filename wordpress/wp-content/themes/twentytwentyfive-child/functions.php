@@ -456,11 +456,12 @@ function twentytwentyfive_child_add_cache_headers() {
     return;
   }
 
-  if (is_front_page()) {
-    header('Cache-Control: public, max-age=300, s-maxage=300, stale-while-revalidate=3600');
-  } else {
-    header('Cache-Control: public, max-age=300, s-maxage=300, stale-while-revalidate=3600');
+  // Catalog pages hold owner-specific data and must not be cached publicly.
+  if (get_query_var('af_catalog_share', '') !== '') {
+    return;
   }
+
+  header('Cache-Control: public, max-age=300, s-maxage=300, stale-while-revalidate=3600');
 }
 add_action('send_headers', 'twentytwentyfive_child_add_cache_headers');
 
